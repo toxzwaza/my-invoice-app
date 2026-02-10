@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>請求書デザインテンプレート</title>
+  <style>
+    /* ===== 請求書デザイン - 印刷・画面表示用 ===== */
+    @page {
+      size: A4;
+      margin: 15mm;
+    }
+    @media print {
+      @page {
+        size: A4;
+        margin: 15mm;
+      }
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      .invoice {
+        margin: 0;
+        padding: 10mm 12mm;
+        min-height: 267mm;
+        page-break-inside: avoid;
+        page-break-after: avoid;
+        page-break-before: avoid;
+      }
+    }
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: white;
+      height: auto;
+      overflow: visible;
+    }
+    .invoice {
+      font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      border-top: 4px solid #2e7d32;
+      color: #000;
+      padding: 10mm 12mm;
+      max-width: 210mm;
+      min-height: 267mm;
+      margin: 0 auto;
+      background: white;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      page-break-inside: avoid;
+      page-break-after: avoid;
+      page-break-before: avoid;
+    }
+    .header {
+      flex-shrink: 0;
+    }
+    .header h1 {
+      text-align: center;
+      letter-spacing: 0.3em;
+      margin: 6px 0;
+      font-size: 20px;
+      page-break-inside: avoid;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+      page-break-inside: avoid;
+    }
+    .client {
+      width: 55%;
+      font-size: 12px;
+    }
+    .client-name {
+      font-weight: bold;
+      margin-bottom: 2px;
+      font-size: 14px;
+    }
+    .client p {
+      margin: 1px 0;
+      font-size: 12px;
+    }
+    .meta table {
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+    .meta th,
+    .meta td {
+      border: 1px solid #000;
+      padding: 3px 6px;
+      font-size: 11px;
+    }
+    .meta th {
+      background: #f5f5f5;
+      width: 80px;
+    }
+    .message {
+      margin: 6px 0;
+      font-size: 12px;
+      flex-shrink: 0;
+      page-break-inside: avoid;
+    }
+    .summary {
+      width: 50%;
+      margin-bottom: 6px;
+      font-size: 11px;
+      flex-shrink: 0;
+      page-break-inside: avoid;
+    }
+    .summary table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .summary th,
+    .summary td {
+      border: 1px solid #000;
+      padding: 3px;
+      font-size: 11px;
+    }
+    .summary th {
+      background: #f5f5f5;
+      width: 80px;
+    }
+    .issuer {
+      text-align: right;
+      margin-top: -60px;
+      font-size: 11px;
+      flex-shrink: 0;
+      position: relative;
+      page-break-inside: avoid;
+    }
+    .issuer-logo {
+      position: absolute;
+      right: -15px;
+      bottom: 0;
+      width: 24px;
+    }
+    .issuer-name {
+      font-weight: bold;
+      font-size: 14px;
+      margin-bottom: 1px;
+    }
+    .issuer p {
+      margin: 0.5px 0;
+      font-size: 11px;
+    }
+    .total-box {
+      display: flex;
+      justify-content: space-between;
+      width: 280px;
+      border: 2px solid #000;
+      padding: 6px;
+      margin: 8px 0;
+      font-size: 16px;
+      font-weight: bold;
+      flex-shrink: 0;
+      page-break-inside: avoid;
+    }
+    .items {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-size: 12px;
+      flex: 1;
+      min-height: 0;
+      page-break-inside: avoid;
+    }
+    .items th,
+    .items td {
+      border: 1px solid #000;
+      padding: 4px;
+      font-size: 12px;
+    }
+    .items th {
+      background: #333;
+      color: #fff;
+      padding: 5px 4px;
+    }
+    .items tbody tr {
+      height: 24px;
+      page-break-inside: avoid;
+    }
+    .amount {
+      text-align: right;
+      width: 180px;
+    }
+    .footer {
+      margin-top: 6px;
+      font-size: 11px;
+      flex-shrink: 0;
+      page-break-inside: avoid;
+    }
+    .footer p {
+      margin: 2px 0;
+    }
+    .remarks {
+      margin-top: 8px;
+      flex-shrink: 0;
+      page-break-inside: avoid;
+    }
+    .remarks h3 {
+      background: #333;
+      color: #fff;
+      padding: 3px;
+      font-size: 12px;
+      margin: 0;
+    }
+    .remarks-box {
+      border: 1px dashed #000;
+      min-height: 45px;
+      padding: 5px;
+      white-space: pre-wrap;
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+  <!-- 請求書テンプレート構造（Invoice.vue / Dashboard.vue と同一・サンプル表示用） -->
+  <div class="invoice">
+    <div class="header">
+      <h1>請 求 書</h1>
+    </div>
+    <div class="top">
+      <div class="client">
+        <p class="client-name">株式会社サンプル 御中</p>
+        <p>〒918-8015</p>
+        <p>福井県福井市花堂南1丁目2-1</p>
+      </div>
+      <div class="meta">
+        <table>
+          <tr>
+            <th>発行日</th>
+            <td>2025年01月29日</td>
+          </tr>
+          <tr>
+            <th>請求書No.</th>
+            <td>20250129-001</td>
+          </tr>
+          <tr>
+            <th>支払期限</th>
+            <td>2025年02月28日</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+    <p class="message">下記のとおり、御請求申し上げます。</p>
+    <div class="summary">
+      <table>
+        <tr>
+          <th>件名</th>
+          <td>ITサポート業務（2025-01-21 ～ 2025-01-20）</td>
+        </tr>
+        <tr>
+          <th>振込先</th>
+          <td>楽天銀行(0036) タイコ支店(242) 普通 2487908 村上 飛羽</td>
+        </tr>
+      </table>
+    </div>
+    <div class="issuer">
+      <p class="issuer-name">Onsite Solution</p>
+      <p>〒701-0221</p>
+      <p>岡山県岡山市南区藤田564-4</p>
+      <p>リバーサイド藤田B棟102</p>
+      <p>TEL：090-6182-7735</p>
+      <p>担当：村上 飛羽</p>
+      <img class="issuer-logo" src="/storage/stamp/hanko.png" alt="印鑑" />
+    </div>
+    <div class="total-box">
+      <span>合計</span>
+      <span class="total-amount">¥100,000</span>
+    </div>
+    <table class="items">
+      <thead>
+        <tr>
+          <th>項目</th>
+          <th class="amount">金額</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>システム開発・実装費 (10h)</td>
+          <td class="amount">¥50,000</td>
+        </tr>
+        <tr>
+          <td>調査・打合せ・進行管理費 (5h)</td>
+          <td class="amount">¥25,000</td>
+        </tr>
+        <tr>
+          <td>そのほか雑費</td>
+          <td class="amount">¥25,000</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="footer">
+      <p>当社は消費税の免税事業者です。本請求書には消費税額を明記しておりません。</p>
+      <p>振込手数料は貴社にてご負担をお願いいたします。</p>
+    </div>
+    <div class="remarks">
+      <h3>備考</h3>
+      <div class="remarks-box">集計期間: 2025-01-21 ～ 2025-01-20
+合計勤務時間: 15.0時間</div>
+    </div>
+  </div>
+</body>
+</html>
