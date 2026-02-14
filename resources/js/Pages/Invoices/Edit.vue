@@ -38,6 +38,7 @@ const form = useForm({
         ? [...props.invoice.visible_columns]
         : [...DEFAULT_VISIBLE_COLUMNS],
     items: padToFourteen(props.invoice?.items),
+    pdf: null,
 });
 
 const subtotal = computed(() => {
@@ -60,13 +61,16 @@ const toggleColumn = (key) => {
 
 const submit = () => {
     if (props.mode === 'create') {
-        form.post(route('invoices.store'));
+        const file = pdfInputRef.value?.files?.[0];
+        form.pdf = file || null;
+        form.post(route('invoices.store'), file ? { forceFormData: true } : {});
     } else {
         form.put(route('invoices.update', props.invoice.id));
     }
 };
 
 const pdfInputRef = ref(null);
+const selectedPdfName = ref('');
 const uploadPdf = () => {
     const file = pdfInputRef.value?.files?.[0];
     if (!file) {
@@ -186,23 +190,29 @@ const uploadPdf = () => {
                 </div>
             </div>
 
-            <div v-if="mode === 'edit'" class="border-t pt-4">
-                <label class="block text-sm font-medium text-gray-700 mb-2">PDF（アップロード済みは印刷画面で表示）</label>
+            <div class="border-t pt-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    {{ mode === 'create' ? 'PDF（選択すると登録時に一緒に保存）' : 'PDF（アップロード済みは印刷画面で表示）' }}
+                </label>
                 <div class="flex flex-wrap items-center gap-3">
                     <input
                         ref="pdfInputRef"
                         type="file"
                         accept="application/pdf"
                         class="block text-sm text-gray-500 file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:bg-indigo-50 file:text-indigo-700"
+                        @change="selectedPdfName = pdfInputRef?.files?.[0]?.name ?? ''"
                     />
-                    <button
-                        type="button"
-                        class="inline-flex items-center px-3 py-1 bg-gray-200 border border-gray-300 rounded-md text-sm hover:bg-gray-300"
-                        @click="uploadPdf"
-                    >
-                        PDFをアップロード
-                    </button>
-                    <span v-if="invoice?.pdf_path" class="text-sm text-green-600">✓ PDF登録済み</span>
+                    <template v-if="mode === 'edit'">
+                        <button
+                            type="button"
+                            class="inline-flex items-center px-3 py-1 bg-gray-200 border border-gray-300 rounded-md text-sm hover:bg-gray-300"
+                            @click="uploadPdf"
+                        >
+                            PDFをアップロード
+                        </button>
+                        <span v-if="invoice?.pdf_path" class="text-sm text-green-600">✓ PDF登録済み</span>
+                    </template>
+                    <span v-else-if="selectedPdfName" class="text-sm text-gray-600">選択済み: {{ selectedPdfName }}</span>
                 </div>
             </div>
 

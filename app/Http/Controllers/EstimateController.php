@@ -138,6 +138,7 @@ class EstimateController extends Controller
             'items.*.quantity' => 'required|integer|min:0',
             'items.*.unit_price' => 'required|integer|min:0',
             'items.*.unit' => 'nullable|string|max:50',
+            'pdf' => 'nullable|file|mimes:pdf|max:10240',
         ]);
 
         $visibleColumns = isset($validated['visible_columns']) && is_array($validated['visible_columns']) && count($validated['visible_columns']) > 0
@@ -173,6 +174,13 @@ class EstimateController extends Controller
             }
             return $estimate;
         });
+
+        if ($request->hasFile('pdf')) {
+            $dir = 'estimates';
+            $filename = $estimate->id . '.pdf';
+            $request->file('pdf')->storeAs($dir, $filename, 'public');
+            $estimate->update(['pdf_path' => $dir . '/' . $filename]);
+        }
 
         return redirect()->route('estimates.show', $estimate)
             ->with('success', '見積を登録しました。');

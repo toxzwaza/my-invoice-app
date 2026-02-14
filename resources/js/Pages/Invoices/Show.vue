@@ -112,6 +112,17 @@ const submitMemo = () => {
         onSuccess: () => { memoBody.value = ''; },
     });
 };
+
+const pdfInputRef = ref(null);
+const uploadPdf = () => {
+    const file = pdfInputRef.value?.files?.[0];
+    if (!file) {
+        alert('PDFファイルを選択してください');
+        return;
+    }
+    router.post(route('invoices.upload-pdf', props.invoice.id), { pdf: file }, { preserveState: true });
+    pdfInputRef.value.value = '';
+};
 </script>
 
 <template>
@@ -200,6 +211,25 @@ const submitMemo = () => {
                                     {{ statusLabel(invoice.status) }}
                                 </span>
                             </p>
+                        </div>
+                        <div class="md:col-span-2">
+                            <p class="text-sm font-medium text-gray-500 mb-2">PDF（アップロード済みは印刷画面で表示）</p>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <input
+                                    ref="pdfInputRef"
+                                    type="file"
+                                    accept="application/pdf"
+                                    class="block text-sm text-gray-500 file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:bg-indigo-50 file:text-indigo-700"
+                                />
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center px-3 py-1 bg-gray-200 border border-gray-300 rounded-md text-sm hover:bg-gray-300"
+                                    @click="uploadPdf"
+                                >
+                                    PDFをアップロード
+                                </button>
+                                <span v-if="invoice?.pdf_path" class="text-sm text-green-600">✓ PDF登録済み</span>
+                            </div>
                         </div>
                     </div>
 

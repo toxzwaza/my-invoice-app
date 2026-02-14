@@ -139,6 +139,7 @@ class InvoiceController extends Controller
             'items.*.quantity' => 'required|integer|min:0',
             'items.*.unit_price' => 'required|integer|min:0',
             'items.*.unit' => 'nullable|string|max:50',
+            'pdf' => 'nullable|file|mimes:pdf|max:10240',
         ]);
 
         $visibleColumns = isset($validated['visible_columns']) && is_array($validated['visible_columns']) && count($validated['visible_columns']) > 0
@@ -174,6 +175,13 @@ class InvoiceController extends Controller
             }
             return $invoice;
         });
+
+        if ($request->hasFile('pdf')) {
+            $dir = 'invoices';
+            $filename = $invoice->id . '.pdf';
+            $request->file('pdf')->storeAs($dir, $filename, 'public');
+            $invoice->update(['pdf_path' => $dir . '/' . $filename]);
+        }
 
         return redirect()->route('invoices.show', $invoice)
             ->with('success', '請求書を登録しました。');
